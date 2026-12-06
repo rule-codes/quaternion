@@ -68,7 +68,7 @@ extension `Quaternion Tests` {
             #expect(`Quaternion Tests`.near(a.inverse.multiplied(by: a), .identity))
             #expect(a.norm == 30.0.squareRoot())
             #expect(abs(a.normalized.norm - 1) <= 1e-15)
-            `Quaternion Tests`.samples.forEach { rotation in
+            for rotation in `Quaternion Tests`.samples {
                 #expect(`Quaternion Tests`.near(rotation.inverse, rotation.conjugate))
             }
         }
@@ -82,8 +82,8 @@ extension `Quaternion Tests` {
 
         @Test
         func `The ends are the two rotations`() {
-            `Quaternion Tests`.samples.forEach { start in
-                `Quaternion Tests`.samples.forEach { end in
+            for start in `Quaternion Tests`.samples {
+                for end in `Quaternion Tests`.samples {
                     #expect(`Quaternion Tests`.same(start.interpolated(to: end, at: 0), start))
                     #expect(`Quaternion Tests`.same(start.interpolated(to: end, at: 1), end))
                 }
@@ -92,9 +92,9 @@ extension `Quaternion Tests` {
 
         @Test
         func `Every rotation on the way is rigid`() {
-            `Quaternion Tests`.samples.forEach { start in
-                `Quaternion Tests`.samples.forEach { end in
-                    shares.forEach { share in
+            for start in `Quaternion Tests`.samples {
+                for end in `Quaternion Tests`.samples {
+                    for share in shares {
                         #expect(abs(start.interpolated(to: end, at: share).norm - 1) <= 1e-12)
                     }
                 }
@@ -103,11 +103,11 @@ extension `Quaternion Tests` {
 
         @Test
         func `The angular speed is even and the arc the shorter one`() {
-            `Quaternion Tests`.samples.forEach { start in
-                `Quaternion Tests`.samples.forEach { end in
+            for start in `Quaternion Tests`.samples {
+                for end in `Quaternion Tests`.samples {
                     let total = start.conjugate.multiplied(by: end).angle
                     #expect(total <= Double.pi + 1e-12)
-                    zip(shares, shares.dropFirst()).forEach { earlier, later in
+                    for (earlier, later) in zip(shares, shares.dropFirst()) {
                         let a = start.interpolated(to: end, at: earlier)
                         let b = start.interpolated(to: end, at: later)
                         let step = a.conjugate.multiplied(by: b).angle
@@ -127,8 +127,8 @@ extension `Quaternion Tests` {
 
         @Test
         func `A rotation and its antipode stay put`() {
-            `Quaternion Tests`.samples.forEach { rotation in
-                shares.forEach { share in
+            for rotation in `Quaternion Tests`.samples {
+                for share in shares {
                     #expect(rotation.interpolated(to: -rotation, at: share) == rotation)
                     #expect(rotation.interpolated(to: rotation, at: share) == rotation)
                 }
@@ -139,7 +139,7 @@ extension `Quaternion Tests` {
         func `Rotations a half turn apart are joined at an even rate`() {
             let start = `Quaternion Tests`.turn(0.5, 1, 0, 0)
             let end = start.multiplied(by: `Quaternion Tests`.turn(Double.pi, 0, 1, 0))
-            shares.forEach { share in
+            for share in shares {
                 let between = start.interpolated(to: end, at: share)
                 #expect(abs(start.conjugate.multiplied(by: between).angle - Double.pi * share) <= 1e-9)
             }
