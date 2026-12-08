@@ -1,8 +1,0 @@
-description: "Quaternions for Swift: the Hamilton product, and unit quaternions as rotations of space with spherical interpolation at an even angular rate."
-topics:
-  - primitives
-  - geometry
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
