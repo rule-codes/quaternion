@@ -1,6 +1,6 @@
 # quaternion
 
-Use this package when you need quaternions: the Hamilton product, the conjugate, the norm and the inverse, and above all unit quaternions as rotations of space that compose without drift into shear and that interpolate at an even angular rate. Start from `Quaternion<Scalar>`. To turn a rotation into its 3 × 3 matrix and back, enable the `Quaternion` trait of swift-matrix: `Matrix<3, 3, Scalar>(quaternion)` and `Quaternion(matrix)`. For a rotation recorded as steps in coordinate planes, use swift-rotation.
+Use this package when you need quaternions: the Hamilton product, the conjugate, the norm and the inverse, and above all unit quaternions as rotations of space that compose without drift into shear and that interpolate at an even angular rate. Start from `Quaternion<Scalar>`. To turn a rotation into its 3 × 3 matrix and back, enable the `Quaternion` trait of matrix: `Matrix<3, 3, Scalar>(quaternion)` and `Quaternion(matrix)`. For a rotation recorded as steps in coordinate planes, use rotation.
 
 ## Laws
 
