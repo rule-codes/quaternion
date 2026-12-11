@@ -20,6 +20,10 @@ extension `Quaternion Tests` {
         near(a, b, tolerance) || near(a, -b, tolerance)
     }
 
+    static func rotated(_ vector: Quaternion<Double>, by rotation: Quaternion<Double>) -> Quaternion<Double> {
+        rotation.multiplied(by: vector).multiplied(by: rotation.conjugate)
+    }
+
     static let samples: [Quaternion<Double>] = [
         .identity,
         turn(0.3, 1, 0, 0),
@@ -74,6 +78,70 @@ extension `Quaternion Tests` {
 
 extension `Quaternion Tests` {
     @Suite
+    struct `Rotations and parts` {
+        @Test
+        func `A unit quaternion turns by its angle about its axis, and its negative is the same turn`() {
+            let quarter = `Quaternion Tests`.turn(Double.pi / 2, 0, 0, 1)
+            let x = Quaternion<Double>(w: 0, x: 1, y: 0, z: 0)
+            let y = Quaternion<Double>(w: 0, x: 0, y: 1, z: 0)
+            #expect(`Quaternion Tests`.near(`Quaternion Tests`.rotated(x, by: quarter), y))
+            #expect(`Quaternion Tests`.near(`Quaternion Tests`.rotated(x, by: -quarter), y))
+        }
+
+        @Test
+        func `A product turns by its right factor first and then by its left`() {
+            let vector = Quaternion<Double>(w: 0, x: 1, y: -2, z: 0.5)
+            for a in `Quaternion Tests`.samples {
+                for b in `Quaternion Tests`.samples {
+                    let stepwise = `Quaternion Tests`.rotated(`Quaternion Tests`.rotated(vector, by: b), by: a)
+                    let composed = `Quaternion Tests`.rotated(vector, by: a.multiplied(by: b))
+                    #expect(`Quaternion Tests`.near(stepwise, composed, 1e-12))
+                }
+            }
+        }
+
+        @Test
+        func `The product does not commute`() {
+            let a = `Quaternion Tests`.turn(0.3, 1, 0, 0)
+            let b = `Quaternion Tests`.turn(0.7, 0, 1, 0)
+            #expect(!`Quaternion Tests`.near(a.multiplied(by: b), b.multiplied(by: a)))
+        }
+
+        @Test
+        func `The conjugate negates the imaginary parts`() {
+            let q = Quaternion<Double>(w: 1, x: 2, y: -3, z: 4)
+            #expect(q.conjugate == Quaternion(w: 1, x: -2, y: 3, z: -4))
+        }
+
+        @Test
+        func `Zero has no direction and normalizes to NaN parts`() {
+            let zero = Quaternion<Double>(w: 0, x: 0, y: 0, z: 0).normalized
+            #expect(zero.w.isNaN && zero.x.isNaN && zero.y.isNaN && zero.z.isNaN)
+        }
+
+        @Test
+        func `Equality compares the four parts exactly, so a quaternion and its negative differ`() {
+            for rotation in `Quaternion Tests`.samples {
+                #expect(rotation != -rotation)
+                #expect(`Quaternion Tests`.same(rotation, -rotation))
+            }
+            let q = Quaternion<Double>(w: 1, x: 0, y: 0, z: 0)
+            #expect(q != Quaternion(w: 1, x: 0, y: 0, z: Double.ulpOfOne))
+            #expect(Set([q, Quaternion(w: 1, x: 0, y: 0, z: 0)]).count == 1)
+        }
+
+        @Test
+        func `Nothing renormalizes a product`() {
+            let a = Quaternion<Double>(w: 2, x: 0, y: 0, z: 0)
+            let b = Quaternion<Double>(w: 0, x: 3, y: 0, z: 0)
+            #expect(a.multiplied(by: b).norm == 6)
+            #expect(a.multiplied(by: .identity) == a)
+        }
+    }
+}
+
+extension `Quaternion Tests` {
+    @Suite
     struct `Spherical interpolation` {
         private let shares: [Double] = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
 
@@ -120,6 +188,19 @@ extension `Quaternion Tests` {
             let end = -`Quaternion Tests`.turn(1.0, 0, 0, 1)
             let half = start.interpolated(to: end, at: 0.5)
             #expect(`Quaternion Tests`.same(half, `Quaternion Tests`.turn(0.7, 0, 0, 1)))
+        }
+
+        @Test
+        func `A rotation and its negative as the end give the same way`() {
+            for start in `Quaternion Tests`.samples {
+                for end in `Quaternion Tests`.samples {
+                    for share in shares {
+                        let toEnd = start.interpolated(to: end, at: share)
+                        let toNegative = start.interpolated(to: -end, at: share)
+                        #expect(`Quaternion Tests`.near(toEnd, toNegative, 1e-12))
+                    }
+                }
+            }
         }
 
         @Test
