@@ -5,20 +5,17 @@ import Testing
 enum `Quaternion Tests` {}
 
 extension `Quaternion Tests` {
-    /// The rotation by `angle` about the axis (x, y, z), normalised.
     static func turn(_ angle: Double, _ x: Double, _ y: Double, _ z: Double) -> Quaternion<Double> {
         let length = (x * x + y * y + z * z).squareRoot()
         let sine = Double.sin(angle / 2) / length
         return Quaternion(w: Double.cos(angle / 2), x: x * sine, y: y * sine, z: z * sine)
     }
 
-    /// Whether two quaternions agree part by part to within `tolerance`.
     static func near(_ a: Quaternion<Double>, _ b: Quaternion<Double>, _ tolerance: Double = 1e-12) -> Bool {
         abs(a.w - b.w) <= tolerance && abs(a.x - b.x) <= tolerance && abs(a.y - b.y) <= tolerance
             && abs(a.z - b.z) <= tolerance
     }
 
-    /// Whether two unit quaternions are the same rotation to within `tolerance`.
     static func same(_ a: Quaternion<Double>, _ b: Quaternion<Double>, _ tolerance: Double = 1e-12) -> Bool {
         near(a, b, tolerance) || near(a, -b, tolerance)
     }
